@@ -1,0 +1,1 @@
+import{n as e}from"./years.ChuK9DOt.js";document.querySelectorAll(`[data-since]`).forEach(t=>t.textContent=e(t.dataset.since));

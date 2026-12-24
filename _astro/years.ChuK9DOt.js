@@ -1,0 +1,1 @@
+function e(e,t=new Date){let[n,r]=e.split(`-`).map(Number);return(t.getFullYear()-n)*12+t.getMonth()+1-r}function t(t,n=new Date){let r=e(t,n),i=Math.floor(r/12);return r%12>=9?`almost ${i+1} years`:i<1?`under a year`:`${i}+ year${i===1?``:`s`}`}export{t as n,e as t};
