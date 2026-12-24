@@ -1,0 +1,82 @@
+---
+// First screen: me, and a bench of how I think. The photo shows until the 3D is ready, or for good if it can't run.
+import { getImage, Image } from "astro:assets";
+import me from "../assets/me-cutout.webp";
+import { bench } from "../data/bench";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const photo = await getImage({ src: me, width: 900, format: "webp" });
+---
+<section class="stage" data-stage data-photo={photo.src}>
+  <div class="view">
+    <div class="wrap words">
+      <h1><span>Hi, I'm Pratishth.</span> I build things to find out how they work.</h1>
+    </div>
+    <Image src={me} alt="Pratishth Walia, smiling, in glasses and a black shirt" widths={[450, 900]} sizes="(max-width: 48rem) 80vw, 38vw" loading="eager" class="still" />
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="front">
+    <div class="tags" role="group" aria-label="Things on the bench">
+      {bench.map((b) => <button type="button" data-id={b.id} aria-pressed="false">{b.label}</button>)}
+    </div>
+    <div class="wrap panel" aria-live="polite">
+      <div data-panel="none"><p class="hint">This is how I think, with something real behind each part. Pick one and watch.</p></div>
+      {bench.map((b) => (
+        <div data-panel={b.id} hidden>
+          <div><h2>{b.title}</h2><p class="soft">{b.proof}</p></div>
+          <p>{b.text} {b.link && <a href={base + b.link.href}>{b.link.text}</a>}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  import type { Bench } from "./bench";
+  import type { Item } from "../data/bench";
+  const stage = document.querySelector<HTMLElement>("[data-stage]")!, canvas = stage.querySelector("canvas")!;
+  const tags = [...stage.querySelectorAll<HTMLButtonElement>("[data-id]")], panels = [...stage.querySelectorAll<HTMLElement>("[data-panel]")];
+  let scene: Bench | undefined, picked: Item["id"] | null = null;
+  const pick = (id: Item["id"] | null) => {
+    picked = id; scene?.pick(id);
+    tags.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.id === id)));
+    panels.forEach((p) => (p.hidden = p.dataset.panel !== (id ?? "none")));
+  };
+  tags.forEach((t) => t.addEventListener("click", () => { const id = t.dataset.id as Item["id"]; pick(id === picked ? null : id); }));
+  // on a wide screen each label sits under its own object, nudged apart if they'd touch
+  let wide = true;
+  const layout = (w: boolean) => {
+    wide = w;
+    stage.classList.toggle("spread", wide);
+    if (!wide) { tags.forEach((t) => (t.style.left = "")); return; }
+    if (!scene) return;
+    const at = tags.map((t) => ({ t, half: t.offsetWidth / 2, x: scene!.tagAt(t.dataset.id as Item["id"]).x })), end = canvas.clientWidth - 12;
+    let edge = 12; for (const a of at) { a.x = Math.max(a.x, edge + a.half); edge = a.x + a.half + 10; }
+    edge = end; for (const a of [...at].reverse()) { a.x = Math.min(a.x, edge - a.half); edge = a.x - a.half - 10; }
+    for (const a of at) a.t.style.left = `${Math.round(a.x)}px`;
+  };
+  import("./bench").then((m) => m.mountBench(canvas, stage.querySelector("h1")!, stage.dataset.photo!, { pick, layout })).then((s) => {
+    scene = s; stage.classList.add("live"); layout(wide); if (picked) s.pick(picked);
+  }).catch((e) => console.warn("3D bench unavailable, showing the photo", e));
+</script>
+<style>
+  .view { position: relative; background: var(--wall); height: clamp(27rem, 67svh, 50rem); overflow: hidden; }
+  .words { position: relative; z-index: 1; pointer-events: none; padding-top: clamp(0.5rem, 3svh, 2.5rem); }
+  h1 { font-size: clamp(1.85rem, 1rem + 3.7vw, 4.1rem); max-width: 13.5em; }
+  h1 span { display: block; }
+  @media (max-aspect-ratio: 1) { .view { height: clamp(27rem, 60svh, 46rem); } .tags button { padding: 0 0.8rem; } }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; touch-action: pan-y; }
+  .still { position: absolute; bottom: 0; right: 50%; translate: 50% 0; height: 66%; width: auto; }
+  .live canvas { opacity: 1; }
+  .live .still { visibility: hidden; }
+  .front { background: #fff; padding-bottom: clamp(1.5rem, 4vw, 3rem); }
+  .tags { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; padding: 0.9rem 1rem; }
+  .tags button { min-height: 44px; padding: 0 0.95rem; border: 2px solid var(--ink); border-radius: 8px; background: #fff; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .tags button:hover { background: var(--tint); }
+  .tags button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .spread .tags { height: 72px; padding: 0; }
+  .spread .tags button { position: absolute; top: 14px; translate: -50% 0; }
+  .panel { min-height: 9rem; padding-top: 1rem; }
+  .panel > div:not([hidden]) { display: grid; gap: 0.75rem 3rem; }
+  .panel h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); }
+  .hint { font-size: 1.25rem; }
+  @media (min-width: 56rem) { .panel > div:not([hidden]):not([data-panel="none"]) { grid-template-columns: 2fr 3fr; } .still { right: 27%; height: 92%; } h1 { font-size: min(3.9vw, 3.6rem, 8.5svh); max-width: 11.5em; } }
+</style>

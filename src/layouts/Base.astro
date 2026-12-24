@@ -1,0 +1,65 @@
+---
+import "@fontsource-variable/archivo/wdth.css";
+import "../styles/global.css";
+import { profile as p } from "../data/profile";
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7b526" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(`${base}card.png`, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href={`${base}icon.svg`} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <a class="name" href={base}>{p.name}</a>
+        <nav aria-label="Main">
+          <a class="wide" href={`${base}#about`}>About</a>
+          <a class="wide" href={`${base}#work`}>Work</a>
+          <a href="#contact">Contact</a>
+          <a href={`${base}${p.resume}`}>Resume</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer id="contact" class="band">
+      <div class="wrap">
+        <h2>Say hello.</h2>
+        <p>About a role, a project, or how any of this works. Email or call, whichever is easier.</p>
+        <a class="mail" href={`mailto:${p.email}`}>{p.email}</a>
+        <ul>
+          <li><a href={p.phone.href}>{p.phone.text}</a></li>
+          <li><a href={p.linkedin}>LinkedIn</a></li>
+          <li><a href={p.github}>GitHub</a></li>
+          <li><a href={`${base}${p.resume}`}>Resume (PDF)</a></li>
+          <li>{p.city}</li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+<style>
+  header { background: var(--wall); position: relative; z-index: 2; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 64px; }
+  .name { font-weight: 800; font-stretch: 112%; text-decoration: none; }
+  nav { display: flex; gap: clamp(1rem, 2.5vw, 2rem); }
+  nav a { font-weight: 600; text-decoration: none; padding-block: 0.7rem; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  @media (max-width: 34rem) { nav a.wide { display: none; } }
+  footer { background: var(--ink); color: #fff; }
+  footer p { margin-top: 1rem; color: #c9cce4; }
+  .mail { display: inline-block; margin-block: 2rem 1.5rem; font-size: clamp(1.25rem, 0.6rem + 3.6vw, 3rem); font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; text-decoration-color: var(--wall); }
+  ul { display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; }
+  li { padding-block: 0.5rem; font-weight: 600; }
+</style>

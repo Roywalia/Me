@@ -1,0 +1,71 @@
+---
+import { profile } from "../data/profile";
+const examples: [string, string][] = [
+  ["Full-stack .NET", "Full-stack .NET developer\nRequirements:\n2+ years of experience with C# and ASP.NET Core Web API\nStrong SQL Server skills, including query tuning\nBuild and own features in Angular and TypeScript\nUnit testing and CI/CD\nNice to have:\nAzure, Docker\nRedis or RabbitMQ"],
+  ["Backend and systems", "SDE-2, backend\nRequirements:\n3+ years of experience building scalable, reliable backend services\nSystem design and performance tuning\nPostgreSQL or another relational database\nEvent-driven microservices with Kafka\nEnd-to-end ownership\nNice to have:\nGo, Kubernetes"],
+  ["A plain sentence", "Someone who can own a mobile app that works offline, and the backend behind it."],
+];
+---
+<div class="check" data-fit data-start={profile.since} data-mail={profile.email}>
+  <form>
+    <label for="jd">What are you looking for?</label>
+    <textarea id="jd" rows="9" placeholder="Paste the job post here"></textarea>
+    <div class="row"><button class="btn">Check the fit</button><small>Stays in your browser. Nothing is sent.</small></div>
+    <div class="row try"><span>Or try one:</span>{examples.map(([name, text]) => <button type="button" data-example={text}>{name}</button>)}</div>
+  </form>
+  <div class="out" data-out tabindex="-1" aria-live="polite"><p class="soft">Your answer shows up here.</p></div>
+</div>
+<script>
+  import { asText, checkFit, type Match } from "../lib/fit";
+  const root = document.querySelector<HTMLElement>("[data-fit]")!, form = root.querySelector("form")!, box = root.querySelector("textarea")!, out = root.querySelector<HTMLElement>("[data-out]")!;
+  const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+  const el = (tag: string, text = "", cls = "", ...kids: Node[]) => { const e = document.createElement(tag); e.textContent = text; e.className = cls; e.append(...kids); return e; };
+  const link = (text: string, href: string, cls = "") => Object.assign(el("a", text, cls), { href });
+  const clip = (s: string) => (s.length > 130 ? s.slice(0, 127).trimEnd() + "…" : s);
+
+  const answer = (m: Match) => {
+    const kind = m.proof ? "Done" : "Close", p = el("p", m.proof ?? m.near);
+    if (m.part) p.append(". ", link("See it", `${base}work/${m.part}/`));
+    return el("li", "", kind.toLowerCase(), el("span", kind, "kind"), el("div", "", "", el("b", m.label), p));
+  };
+  const run = () => {
+    const f = checkFit(box.value, root.dataset.start!); out.replaceChildren();
+    if (!f.verdict) return out.append(el("p", box.value.trim() ? "I couldn't find any skills in that. Try naming a few, like C#, SQL or Angular." : "Paste a job post first, or try one of the examples."));
+    out.append(el("h3", f.verdict), el("p", f.summary, "sum"), ...f.notes.map((n) => el("p", n)));
+    for (const a of f.asks) {
+      const known = a.matches.filter((m) => m.proof || m.near);
+      if (known.length) out.append(el("section", "", "", el("p", `You ask: "${clip(a.quote)}"`, "quote"), el("ul", "", "", ...known.map(answer))));
+    }
+    if (f.missing.length) out.append(el("section", "", "", el("p", `Worth a conversation: ${f.missing.join(", ")}.`)));
+    const text = asText(f), copy = el("button", "Copy this answer", "btn quiet") as HTMLButtonElement; copy.type = "button";
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(text); copy.textContent = "Copied"; } catch { box.value = text; box.select(); copy.textContent = "Selected on the left, press Ctrl+C"; } };
+    out.append(el("div", "", "row", link("Email me about this role", `mailto:${root.dataset.mail}?subject=${encodeURIComponent("A role for you")}&body=${encodeURIComponent("\n\n---\nFrom your site's fit check\n\n" + text.slice(0, 1400))}`, "btn"), copy));
+  };
+  const show = () => { run(); if (innerWidth < 900) out.scrollIntoView({ block: "start" }); };
+  form.addEventListener("submit", (e) => { e.preventDefault(); show(); });
+  box.addEventListener("paste", () => setTimeout(show));
+  root.querySelectorAll<HTMLElement>("[data-example]").forEach((b) => b.addEventListener("click", () => { box.value = b.dataset.example!; show(); }));
+</script>
+<style>
+  .check { display: grid; margin-top: 2rem; background: #fff; border-radius: 12px; }
+  form, .out { padding: clamp(1.25rem, 3vw, 2rem); min-width: 0; }
+  .out { border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+  @media (min-width: 56.25rem) { .check { grid-template-columns: 5fr 7fr; } .out { border-top: 0; border-left: 1px solid var(--line); } form { position: sticky; top: 0; align-self: start; } }
+  label { font-weight: 700; }
+  textarea { display: block; width: 100%; margin-block: 0.6rem 1rem; padding: 0.8rem; border: 2px solid var(--ink); border-radius: 8px; resize: vertical; background: #fff; }
+  textarea::placeholder { color: #6a6d8c; }
+  small { font-size: 0.9375rem; color: var(--soft); }
+  .check :global(.row) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+  .try { margin-top: 1.25rem; }
+  .try button { min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--ink); border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; }
+  .try button:hover { background: var(--tint); }
+  .out :global(h3) { font-size: 2.25rem; margin-bottom: 0.4rem; }
+  .out :global(.sum) { font-size: 1.1875rem; }
+  .out :global(section) { margin-top: 1.4rem; }
+  .out :global(.quote) { color: var(--soft); overflow-wrap: anywhere; }
+  .out :global(li) { display: grid; grid-template-columns: 4.25rem 1fr; gap: 0.9rem; padding-block: 0.55rem; align-items: start; }
+  .out :global(.kind) { border-radius: 6px; text-align: center; font-weight: 700; font-size: 0.9375rem; line-height: 1.75rem; }
+  .out :global(.done .kind) { background: #13713f; color: #fff; }
+  .out :global(.close .kind) { background: var(--wall); }
+  .out :global(.row) { margin-top: 1.75rem; }
+</style>

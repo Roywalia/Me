@@ -1,0 +1,35 @@
+---
+import Base from "../../layouts/Base.astro";
+import { parts, type Part } from "../../data/parts";
+export const getStaticPaths = () => parts.map((part, i) => ({ params: { slug: part.slug }, props: { part, next: parts[(i + 1) % parts.length] } }));
+const { part: p, next } = Astro.props as { part: Part; next: Part };
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<Base title={`${p.title}, Pratishth Walia`} description={p.short}>
+  <div class="top"><div class="wrap">
+    <a href={`${base}#work`}>Back to all work</a>
+    <h1>{p.title}</h1>
+    <p>{p.short}</p>
+    <dl>{p.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  </div></div>
+  <article class="wrap band">
+    <h2>The problem</h2><p>{p.problem}</p>
+    <h2>How it works</h2>
+    <ul>{p.design.map(([k, v]) => <li><h3>{k}</h3><p>{v}</p></li>)}</ul>
+    <h2>What changed</h2><p>{p.result}</p>
+    <a class="btn quiet" href={`${base}work/${next.slug}/`}>Next: {next.title}</a>
+  </article>
+</Base>
+<style>
+  .top { background: var(--wall); padding-block: 1rem clamp(2rem, 5vw, 4rem); }
+  .top a { display: inline-block; padding-block: 0.6rem; font-weight: 600; }
+  h1 { font-size: clamp(2.2rem, 1.4rem + 4vw, 4.5rem); margin-block: 1rem 1.25rem; max-width: 14em; }
+  .top p { font-size: 1.25rem; }
+  dl { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin-top: 2rem; }
+  dd { font-size: 1.5rem; font-weight: 800; font-stretch: 112%; }
+  article { max-width: 46rem; }
+  article h2 { font-size: 1.9rem; margin-block: 3rem 0.9rem; }
+  article h2:first-child { margin-top: 0; }
+  li + li { margin-top: 1.4rem; }
+  .btn { margin-top: 3rem; padding-block: 0.6rem; }
+</style>
