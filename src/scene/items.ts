@@ -1,7 +1,7 @@
 // The things on the bench. Each returns its model and `tick(time, on)`: `on` eases 0 to 1 while the item is picked,
 // and `since` is seconds since it was picked, so each one can do its thing.
-import { CatmullRomCurve3, Color, DoubleSide, Mesh, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3 } from "three";
-import { C, Group, add, box, clamp, cyl, ease, feed, font, lamp, mat, sheet } from "./kit";
+import { CatmullRomCurve3, CircleGeometry, Color, Mesh, MeshStandardMaterial, SphereGeometry, Vector3 } from "three";
+import { C, Group, add, box, cyl, ease, font, lamp, mat, sheet } from "./kit";
 import type { Item } from "../data/bench";
 
 export type Model = { group: Group; tick: (time: number, on: number, since: number) => void };
@@ -80,26 +80,28 @@ function gate(): Model {
   } };
 }
 
-/** A thermal printer, with the layout on a tablet beside it. */
-function printer(): Model {
-  const group = new Group(), tablet = new Group(); tablet.position.set(-0.55, 0.02, 0); tablet.rotation.set(-0.24, 0.2, 0); group.add(tablet);
-  add(tablet, box(0.95, 1.2, 0.08, mat(C.ink), 0.04), 0, 0.61, 0);
-  let wide = -1;
-  const receipt = (c: CanvasRenderingContext2D, x: number, y: number, w: number, k: number) => { // the same drawing on both, as in the real thing
-    c.fillStyle = C.ink; c.textAlign = "center"; c.font = font(w * 0.13); c.fillText("INVOICE", x + w / 2, y + w * 0.2); c.fillText("فاکتور", x + w / 2, y + w * 0.37);
-    c.fillStyle = C.red; c.fillRect(x + w * 0.1, y + w * 0.46, w * (0.35 + 0.45 * k), w * 0.12); c.fillStyle = C.ink;
-    for (let i = 0; i < 5; i++) { c.fillRect(x + w * 0.1, y + w * (0.7 + i * 0.14), w * (0.32 + ((i * 7) % 4) * 0.05), w * 0.04); c.fillRect(x + w * 0.72, y + w * (0.7 + i * 0.14), w * 0.18, w * 0.04); }
-  };
-  const design = sheet(0.86, 1.1, 220, (c, W, H) => { c.fillStyle = "#cfd6ea"; c.fillRect(0, 0, W, H); c.fillStyle = "#fff"; c.fillRect(30, 18, W - 60, H - 36); receipt(c, 30, 18, W - 60, Math.max(0, wide)); });
-  add(tablet, design.mesh, 0, 0.61, 0.042).castShadow = false;
-  const body = new Group(); body.position.set(0.52, 0, 0.15); body.rotation.y = -0.2; group.add(body);
-  add(body, box(0.95, 0.55, 0.8, mat(C.white), 0.09), 0, 0.28, 0); add(body, box(0.74, 0.03, 0.12, mat(C.ink), 0), 0, 0.555, -0.05); add(body, box(0.2, 0.06, 0.02, mat(C.red), 0), 0.24, 0.32, 0.405);
-  const paper = sheet(0.64, 1.3, 200, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); receipt(c, 0, 0, W, Math.max(0, wide)); });
-  const roll = new Mesh(new PlaneGeometry(0.64, 1.3, 1, 28), new MeshStandardMaterial({ map: paper.map, side: DoubleSide, roughness: 0.9 })); add(body, roll, 0, 0.55, -0.05);
-  let fed = -1;
-  return { group, tick: (_t, on, since) => { // the design changes first, then prints
-    const k = Math.round((on > 0.05 ? ease(since, 0.2, 0.9) : 1) * 12) / 12; if (k !== wide) { wide = k; design.redraw(); paper.redraw(); }
-    const out = on > 0.05 ? 0.12 + 0.88 * ease(since, 1.1, 2.9) * (1 - ease(since, 6.3, 6.95)) : 0.45; if (Math.abs(out - fed) > 0.002) { fed = out; feed(roll, 1.3, out); }
+/** A stopwatch times the same load twice: slow before, quick after. The dial is ten seconds. */
+function speed(): Model {
+  const group = new Group(), watch = new Group(); watch.position.y = 0.12; watch.rotation.x = -0.14; group.add(watch);
+  add(group, box(0.95, 0.14, 0.6, mat(C.steel, 0.4, 0.4), 0.05), 0, 0.07, 0);
+  const rim = add(watch, cyl(0.8, 0.8, 0.24, mat(C.ink), 64), 0, 0.82, 0); rim.rotation.x = Math.PI / 2;
+  add(watch, cyl(0.1, 0.1, 0.16, mat(C.steel, 0.4, 0.4)), 0, 1.68, 0);
+  const button = add(watch, cyl(0.17, 0.17, 0.13, mat(C.red)), 0, 1.81, 0);
+  let secs = 1.5, after = true;
+  const face = sheet(1.4, 1.4, 320, (c, W) => {
+    const m = W / 2, up = -Math.PI / 2, tint = after ? C.green : C.red;
+    c.fillStyle = "#fff"; c.fillRect(0, 0, W, W);
+    c.fillStyle = tint; c.globalAlpha = 0.28; c.beginPath(); c.moveTo(m, m); c.arc(m, m, m * 0.94, up, up + (secs / 10) * Math.PI * 2); c.fill(); c.globalAlpha = 1;
+    c.strokeStyle = C.ink; c.lineWidth = 7; for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; c.beginPath(); c.moveTo(m + Math.cos(a) * m * 0.8, m + Math.sin(a) * m * 0.8); c.lineTo(m + Math.cos(a) * m * 0.92, m + Math.sin(a) * m * 0.92); c.stroke(); }
+    const a = up + (secs / 10) * Math.PI * 2; c.strokeStyle = tint; c.lineWidth = 11; c.lineCap = "round"; c.beginPath(); c.moveTo(m, m); c.lineTo(m + Math.cos(a) * m * 0.74, m + Math.sin(a) * m * 0.74); c.stroke();
+    c.fillStyle = C.ink; c.beginPath(); c.arc(m, m, 13, 0, 7); c.fill();
+    c.textAlign = "center"; c.font = font(50, 800); c.fillText(after ? "1–2s" : "6–7s", m * 1.09, m * 1.54); c.font = font(27); c.fillText(after ? "After" : "Before", m * 1.09, m * 1.75);
+  });
+  face.mesh.geometry = new CircleGeometry(0.7, 64); add(watch, face.mesh, 0, 0.82, 0.125).castShadow = false;
+  return { group, tick: (_t, on, since) => {
+    const t = on > 0.05 ? since : 99, second = t > 3.8, s = second ? 1.5 * ease(t, 3.9, 4.5) : 6.5 * ease(t, 0.3, 2.9);
+    button.position.y = 1.81 - 0.05 * [0.2, 2.9, 3.8, 4.5].filter((p) => Math.abs(t - p) < 0.12).length;
+    if (Math.abs(s - secs) > 0.01 || second !== after) { secs = s; after = second; face.redraw(); }
   } };
 }
 
@@ -167,4 +169,4 @@ function database(): Model {
   } };
 }
 
-export const models: Record<Item["id"], () => Model> = { signal, crash, gate, laptop, chip, database, printer };
+export const models: Record<Item["id"], () => Model> = { signal, crash, gate, laptop, chip, database, speed };

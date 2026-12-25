@@ -1,5 +1,5 @@
 // Shared pieces for the bench models: colours, materials, small builders, drawn textures.
-import { BoxGeometry, BufferAttribute, CanvasTexture, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, type Material, type Object3D } from "three";
+import { BoxGeometry, CanvasTexture, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, type Material, type Object3D } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 export const C = { wall: "#f7b526", ink: "#17193b", white: "#ffffff", paper: "#f3f1ec", red: "#e2412a", blue: "#2a5fe8", steel: "#b9bfd0", green: "#1fa463", gold: "#e59a05" };
@@ -33,15 +33,6 @@ export function sheet(w: number, h: number, px: number, draw: (c: CanvasRenderin
 }
 export const font = (size: number, weight = 700) => `${weight} ${size}px "Archivo Variable", Arial, sans-serif`;
 
-/** Paper that feeds out of a slot: rises, then curls back. `out` is 0..1 of its length. */
-export function feed(mesh: Mesh, length: number, out: number) {
-  const pos = mesh.geometry.attributes.position as BufferAttribute, uv = mesh.geometry.attributes.uv as BufferAttribute;
-  for (let i = 0; i < pos.count; i++) {
-    const s = uv.getY(i) * length * out, bend = Math.max(0, s - 0.55), a = Math.min(bend * 0.9, 2);
-    pos.setY(i, Math.min(s, 0.55) + Math.sin(a) / 0.9); pos.setZ(i, -(1 - Math.cos(a)) / 0.9);
-  }
-  pos.needsUpdate = true; mesh.geometry.computeVertexNormals();
-}
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** 0..1 progress of `t` between a and b, eased. */
 export const ease = (t: number, a = 0, b = 1) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };

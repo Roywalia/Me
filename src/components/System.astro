@@ -1,0 +1,38 @@
+---
+// The SFA platform in one picture. Drawn narrow on purpose, so it stays readable on a phone.
+const box = (x: number, y: number, w: number, name: string, note: string, cls = "") => ({ x, y, w, name, note, cls });
+const boxes = [
+  box(12, 42, 160, "Phone app", "React Native, SQLite"), box(188, 42, 160, "Web portal", "Angular"),
+  box(12, 162, 336, "API", "C#, ASP.NET", "api"),
+  box(12, 282, 104, "SQL Server", "live orders"), box(136, 282, 88, "Worker", ".NET 8", "api"), box(244, 282, 104, "PostgreSQL", "reports"),
+];
+---
+<svg viewBox="0 0 360 388" role="img" aria-label="How the platform fits together: the phone app and the web portal talk to a C# API over SQL Server. A .NET worker copies changes to PostgreSQL, which serves reports. A release gate tests everything before it ships.">
+  <defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" /></marker></defs>
+  <rect class="gate" x="1.5" y="12" width="357" height="374.5" rx="10" />
+  <rect class="tab" x="66" y="0" width="228" height="25" rx="6" /><text class="tabtext" x="180" y="17">Release gate: tests run first</text>
+  <g class="line">
+    <path d="M50 160V100" marker-end="url(#tip)" marker-start="url(#tip)" /><path d="M226 160V100" marker-end="url(#tip)" marker-start="url(#tip)" />
+    <path d="M64 220V280" marker-end="url(#tip)" marker-start="url(#tip)" /><path d="M296 280V220" marker-end="url(#tip)" />
+    <path d="M116 311H134" marker-end="url(#tip)" /><path d="M224 311H242" marker-end="url(#tip)" />
+  </g>
+  <text class="note" x="60" y="127">orders up,</text><text class="note" x="60" y="143">changes down</text>
+  <text class="note" x="236" y="127">forms and</text><text class="note" x="236" y="143">receipt designs</text>
+  <text class="note" x="74" y="254">reads and writes</text><text class="note" x="286" y="254" text-anchor="end">heavy reports</text>
+  {boxes.map((b) => <g class={b.cls}><rect class="box" x={b.x} y={b.y} width={b.w} height="58" rx="8" /><text class="name" x={b.x + b.w / 2} y={b.y + 26}>{b.name}</text><text class="sub" x={b.x + b.w / 2} y={b.y + 44}>{b.note}</text></g>)}
+  <text class="note" x="180" y="368" text-anchor="middle">only what changed, 88 tables</text>
+</svg>
+<style>
+  svg { display: block; width: 100%; max-width: 32rem; height: auto; font-size: 13px; }
+  .gate { fill: none; stroke: var(--red); stroke-width: 2.5; }
+  .tab { fill: var(--red); }
+  .tabtext { fill: #fff; font-weight: 700; text-anchor: middle; }
+  .line { fill: none; stroke: var(--ink); stroke-width: 2; }
+  marker { fill: var(--ink); }
+  .box { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+  .api .box { fill: var(--blue); stroke: var(--blue); }
+  .api text { fill: #fff; }
+  .name { font-size: 15px; font-weight: 800; text-anchor: middle; fill: var(--ink); }
+  .sub { text-anchor: middle; fill: var(--soft); }
+  .note { fill: var(--ink); }
+</style>

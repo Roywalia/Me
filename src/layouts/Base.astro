@@ -25,8 +25,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       <div class="wrap">
         <a class="name" href={base}>{p.name}</a>
         <nav aria-label="Main">
+          <a href={`${base}#work`}>Projects</a>
           <a class="wide" href={`${base}#about`}>About</a>
-          <a class="wide" href={`${base}#work`}>Work</a>
           <a href="#contact">Contact</a>
           <a href={`${base}${p.resume}`}>Resume</a>
         </nav>
@@ -56,7 +56,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   nav { display: flex; gap: clamp(1rem, 2.5vw, 2rem); }
   nav a { font-weight: 600; text-decoration: none; padding-block: 0.7rem; }
   nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-  @media (max-width: 34rem) { nav a.wide { display: none; } }
+  @media (max-width: 34rem) { nav a.wide { display: none; } nav { gap: 0.7rem; } header { font-size: min(0.9375rem, 3.9vw); white-space: nowrap; } }
   footer { background: var(--ink); color: #fff; }
   footer p { margin-top: 1rem; color: #c9cce4; }
   .mail { display: inline-block; margin-block: 2rem 1.5rem; font-size: clamp(1.25rem, 0.6rem + 3.6vw, 3rem); font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; text-decoration-color: var(--wall); }

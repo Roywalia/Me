@@ -1,0 +1,59 @@
+---
+import System from "../../components/System.astro";
+import Base from "../../layouts/Base.astro";
+import { parts, sfa } from "../../data/parts";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<Base title={`${sfa.title}, Pratishth Walia`} description={sfa.text}>
+  <div class="top"><div class="wrap two">
+    <div>
+      <a class="back" href={`${base}#work`}>All projects</a>
+      <h1>{sfa.title}</h1>
+      <p>{sfa.text}</p>
+      <dl><div><dt>Where</dt><dd>{sfa.where}</dd></div><div><dt>My role</dt><dd>{sfa.role}</dd></div><div><dt>Built with</dt><dd>{sfa.stack}</dd></div></dl>
+    </div>
+    <div class="map"><System /></div>
+  </div></div>
+  <nav class="jump" aria-label="What I built"><div class="wrap">{parts.map((p) => <a href={`#${p.slug}`}>{p.title}</a>)}</div></nav>
+  {parts.map((p) => (
+    <section id={p.slug} class="band"><div class="wrap two">
+      <div>
+        <h2>{p.title}</h2>
+        <p class="win">{p.win}.</p>
+        <dl class="facts">{p.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+      <div>
+        <h3>The problem</h3><p>{p.problem}</p>
+        <h3>How I designed it</h3>
+        <ul>{p.design.map(([k, v]) => <li><b>{k}</b> {v}</li>)}</ul>
+        <h3>The result</h3><p>{p.result}</p>
+      </div>
+    </div></section>
+  ))}
+</Base>
+<style>
+  .top { background: var(--wall); padding-block: 1rem clamp(2.5rem, 5vw, 4rem); }
+  .two { display: grid; gap: 2rem 4rem; }
+  .two > * { min-width: 0; }
+  .back { display: inline-block; padding-block: 0.6rem; font-weight: 600; }
+  h1 { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.9rem); margin-block: 1rem 1.25rem; }
+  .top p { font-size: 1.25rem; }
+  .top dl { margin-top: 1.75rem; display: grid; gap: 0.9rem; }
+  dt { font-weight: 700; }
+  .map { background: #fff; border-radius: 12px; padding: clamp(1rem, 3vw, 2rem); display: grid; justify-items: center; align-self: center; }
+  .jump { border-bottom: 1px solid var(--line); }
+  .jump .wrap { display: flex; flex-wrap: wrap; gap: 0 1.75rem; padding-block: 0.5rem; }
+  .jump a { padding-block: 0.6rem; font-weight: 600; }
+  section:nth-of-type(even) { background: var(--tint); }
+  h2 { font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.8rem); }
+  .win { margin-top: 0.9rem; font-size: 1.1875rem; font-weight: 600; }
+  .facts { margin-top: 1.5rem; display: grid; gap: 0.35rem; }
+  .facts div { display: grid; grid-template-columns: 8.5rem 1fr; }
+  .facts dt { font-weight: 400; color: var(--soft); }
+  .facts dd { font-weight: 700; }
+  h3 { margin-block: 1.75rem 0.4rem; }
+  h3:first-child { margin-top: 0; }
+  li { max-width: 62ch; }
+  li + li { margin-top: 0.7rem; }
+  @media (min-width: 56rem) { .top .two { grid-template-columns: 6fr 5fr; } section .two { grid-template-columns: 5fr 7fr; } }
+</style>

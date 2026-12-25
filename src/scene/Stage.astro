@@ -3,6 +3,8 @@
 import { getImage, Image } from "astro:assets";
 import me from "../assets/me-cutout.webp";
 import { bench } from "../data/bench";
+import { profile } from "../data/profile";
+import { years } from "../lib/years";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const photo = await getImage({ src: me, width: 900, format: "webp" });
 ---
@@ -10,6 +12,7 @@ const photo = await getImage({ src: me, width: 900, format: "webp" });
   <div class="view">
     <div class="wrap words">
       <h1><span>Hi, I'm Pratishth.</span> I build things to find out how they work.</h1>
+      <p class="role">Full-stack engineer, C# and .NET, <span data-since={profile.since}>{years(profile.since)}</span> in. {profile.city}.</p>
     </div>
     <Image src={me} alt="Pratishth Walia, smiling, in glasses and a black shirt" widths={[450, 900]} sizes="(max-width: 48rem) 80vw, 38vw" loading="eager" class="still" />
     <canvas aria-hidden="true"></canvas>
@@ -53,7 +56,7 @@ const photo = await getImage({ src: me, width: 900, format: "webp" });
     edge = end; for (const a of [...at].reverse()) { a.x = Math.min(a.x, edge - a.half); edge = a.x - a.half - 10; }
     for (const a of at) a.t.style.left = `${Math.round(a.x)}px`;
   };
-  import("./bench").then((m) => m.mountBench(canvas, stage.querySelector("h1")!, stage.dataset.photo!, { pick, layout })).then((s) => {
+  import("./bench").then((m) => m.mountBench(canvas, stage.querySelector(".role")!, stage.dataset.photo!, { pick, layout })).then((s) => {
     scene = s; stage.classList.add("live"); layout(wide); if (picked) s.pick(picked);
   }).catch((e) => console.warn("3D bench unavailable, showing the photo", e));
 </script>
@@ -62,7 +65,8 @@ const photo = await getImage({ src: me, width: 900, format: "webp" });
   .words { position: relative; z-index: 1; pointer-events: none; padding-top: clamp(0.5rem, 3svh, 2.5rem); }
   h1 { font-size: clamp(1.85rem, 1rem + 3.7vw, 4.1rem); max-width: 13.5em; }
   h1 span { display: block; }
-  @media (max-aspect-ratio: 1) { .view { height: clamp(27rem, 60svh, 46rem); } .tags button { padding: 0 0.8rem; } }
+  .role { margin-top: 0.7rem; font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.3rem); line-height: 1.35; font-weight: 600; max-width: 24em; }
+  @media (max-aspect-ratio: 1) { .view { height: clamp(29rem, 64svh, 48rem); } .tags button { padding: 0 0.8rem; } }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; touch-action: pan-y; }
   .still { position: absolute; bottom: 0; right: 50%; translate: 50% 0; height: 66%; width: auto; }
   .live canvas { opacity: 1; }
@@ -78,5 +82,5 @@ const photo = await getImage({ src: me, width: 900, format: "webp" });
   .panel > div:not([hidden]) { display: grid; gap: 0.75rem 3rem; }
   .panel h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); }
   .hint { font-size: 1.25rem; }
-  @media (min-width: 56rem) { .panel > div:not([hidden]):not([data-panel="none"]) { grid-template-columns: 2fr 3fr; } .still { right: 27%; height: 92%; } h1 { font-size: min(3.9vw, 3.6rem, 8.5svh); max-width: 11.5em; } }
+  @media (min-width: 56rem) { .panel > div:not([hidden]):not([data-panel="none"]) { grid-template-columns: 2fr 3fr; } .still { right: 27%; height: 92%; } h1 { font-size: min(3.9vw, 3.6rem, 8.5svh); max-width: 11.5em; } .role { max-width: none; font-size: clamp(0.95rem, 1.35vw, 1.2rem); } }
 </style>

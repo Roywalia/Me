@@ -1,46 +1,42 @@
 ---
 import FitCheck from "../components/FitCheck.astro";
+import Projects from "../components/Projects.astro";
 import Base from "../layouts/Base.astro";
 import Stage from "../scene/Stage.astro";
-import { alsoBuilt, jobs, profile, tools } from "../data/profile";
-import { parts } from "../data/parts";
+import { jobs, profile, tools } from "../data/profile";
 import { years } from "../lib/years";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 <Base title="Pratishth Walia" description="Pratishth Walia, a full-stack engineer in Hyderabad who builds things to find out how they work.">
   <Stage />
 
+  <section id="work" class="band">
+    <div class="wrap">
+      <h2>Projects</h2>
+      <Projects />
+    </div>
+  </section>
+
   <section id="about" class="about band">
     <div class="wrap two">
       <h2>I like knowing what's underneath.</h2>
       <div class="prose">
         <p>When something works, I want to know why, and what would make it stop. That's why I'm writing a database when I could just use one, and why I'm learning the machine from the bottom up.</p>
-        <p>I've also been a full-stack engineer for <span data-since={profile.since}>{years(profile.since)}</span>. I like owning a thing from the database to the screen, and asking early what happens when it goes wrong: the signal drops, the process dies, the build is bad.</p>
+        <p>I've been a full-stack engineer for <span data-since={profile.since}>{years(profile.since)}</span>. I like owning a thing from the database to the screen, and asking early what happens when it goes wrong: the signal drops, the process dies, the build is bad.</p>
         <p>AI tools are part of how I work. I decide what gets built and how it's checked, and nothing goes in on trust.</p>
       </div>
     </div>
   </section>
 
-  <section id="work" class="band">
-    <div class="wrap">
-      <h2>The day job</h2>
-      <p class="lead">A sales force automation (SFA) platform built for 10,000 people in the field. These are the parts I built. Open one to see how it works.</p>
-      <ul class="parts">
-        {parts.map((p) => (
-          <li><a href={`${base}work/${p.slug}/`}><h3>{p.title}</h3><p>{p.short}</p><span>{p.facts[0][0]}: <b>{p.facts[0][1]}</b></span></a></li>
-        ))}
-      </ul>
-      <div class="two more">
-        <div>
-          <h3 class="sub">Before and beside it</h3>
-          {alsoBuilt.slice(0, 2).map((a) => <div class="entry"><b>{a.title}</b><p class="soft">{a.text}</p></div>)}
-          <h3 class="sub">Tools I use</h3>
-          <dl>{tools.map(([k, v]) => <div><dt>{k}</dt><dd class="soft">{v}</dd></div>)}</dl>
-        </div>
-        <div>
-          <h3 class="sub">Where I've been</h3>
-          {jobs.map((j) => <div class="entry"><b>{j.role}, {j.at}</b><p class="soft">{j.when}</p>{j.text && <p>{j.text}</p>}</div>)}
-        </div>
+  <section id="experience" class="band">
+    <div class="wrap two">
+      <div>
+        <h2>Experience</h2>
+        {jobs.map((j) => <div class="entry"><h3>{j.role}, {j.at}</h3><p class="soft">{j.when}</p>{j.text && <p>{j.text}</p>}</div>)}
+      </div>
+      <div>
+        <h2>Skills</h2>
+        <dl>{tools.map(([k, v]) => <div class="entry"><dt>{k}</dt><dd class="soft">{v}</dd></div>)}</dl>
       </div>
     </div>
   </section>
@@ -60,20 +56,12 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 <style>
   .two { display: grid; gap: 2rem 4rem; }
   @media (min-width: 56rem) { .two { grid-template-columns: 1fr 1fr; } }
+  #work { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
   .about { background: var(--tint); }
   .prose { display: grid; gap: 1.1rem; font-size: 1.1875rem; }
   .lead { margin-top: 1rem; font-size: 1.1875rem; }
-  .parts { margin-top: 2.25rem; border-top: 2px solid var(--ink); }
-  .parts a { display: grid; gap: 0.4rem 2.5rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-  .parts a:hover h3 { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 3px; }
-  .parts h3 { font-size: 1.375rem; }
-  .parts p { color: var(--soft); }
-  @media (min-width: 56rem) { .parts a { grid-template-columns: 5fr 7fr 4fr; align-items: baseline; } }
-  .more { margin-top: 3.5rem; }
-  .sub { margin-bottom: 0.6rem; font-size: 1.375rem; }
   .entry { padding-block: 0.7rem; }
-  .entry + .sub { margin-top: 2rem; }
-  dl > div { padding-block: 0.45rem; }
-  dt { font-weight: 700; }
+  h2 + .entry, h2 + dl { margin-top: 1rem; }
+  dt { font-weight: 700; font-size: 1.25rem; }
   .fit { background: var(--wall); }
 </style>

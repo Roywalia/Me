@@ -11,11 +11,11 @@ type Spot = { x: number; z: number; turn: number; scale: number };
 // Narrow: two rows; the picked one comes to the front and grows, the rest step aside and stay in view.
 const WIDE: Record<Id, Spot> = {
   signal: { x: -6.05, z: 0.6, turn: 0.28, scale: 0.92 }, crash: { x: -3.95, z: 0.7, turn: 0.18, scale: 0.8 }, gate: { x: -1.85, z: 1, turn: 0.22, scale: 0.82 },
-  laptop: { x: 0.3, z: 1.2, turn: 0.16, scale: 0.88 }, chip: { x: 2.3, z: 1.5, turn: 0, scale: 0.86 }, database: { x: 4.15, z: 1.2, turn: -0.1, scale: 0.86 }, printer: { x: 6.2, z: 0.9, turn: -0.2, scale: 0.92 },
+  laptop: { x: 0.3, z: 1.2, turn: 0.16, scale: 0.88 }, chip: { x: 2.3, z: 1.5, turn: 0, scale: 0.86 }, database: { x: 4.15, z: 1.2, turn: -0.1, scale: 0.86 }, speed: { x: 6.2, z: 0.9, turn: -0.2, scale: 0.92 },
 };
 const NARROW: Record<Id, Spot> = {
   signal: { x: -2.2, z: -0.5, turn: 0.26, scale: 0.86 }, laptop: { x: 0, z: 0, turn: 0, scale: 0.84 }, crash: { x: 2.2, z: -0.4, turn: -0.22, scale: 0.8 },
-  gate: { x: -1.95, z: 2.2, turn: 0.2, scale: 0.62 }, chip: { x: -0.55, z: 2.35, turn: 0, scale: 0.6 }, printer: { x: 0.8, z: 2.3, turn: -0.1, scale: 0.6 }, database: { x: 2.1, z: 2.2, turn: -0.1, scale: 0.6 },
+  gate: { x: -1.95, z: 2.2, turn: 0.2, scale: 0.62 }, chip: { x: -0.55, z: 2.35, turn: 0, scale: 0.6 }, speed: { x: 0.8, z: 2.3, turn: -0.1, scale: 0.6 }, database: { x: 2.1, z: 2.2, turn: -0.1, scale: 0.6 },
 };
 // where the other six stand while one is picked: three each side, front ones further out
 const ASIDE = [[-2.1, -0.7], [-2.15, 0.75], [-2.1, 2.2], [2.1, -0.7], [2.15, 0.75], [2.1, 2.2]];

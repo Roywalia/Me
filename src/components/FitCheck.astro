@@ -25,7 +25,7 @@ const examples: [string, string][] = [
 
   const answer = (m: Match) => {
     const kind = m.proof ? "Done" : "Close", p = el("p", m.proof ?? m.near);
-    if (m.part) p.append(". ", link("See it", `${base}work/${m.part}/`));
+    if (m.part) p.append(". ", link("See it", `${base}work/sfa-platform/#${m.part}`));
     return el("li", "", kind.toLowerCase(), el("span", kind, "kind"), el("div", "", "", el("b", m.label), p));
   };
   const run = () => {
