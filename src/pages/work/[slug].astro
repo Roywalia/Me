@@ -1,0 +1,68 @@
+---
+import Figure from "../../components/Figure.astro";
+import Base from "../../layouts/Base.astro";
+import { projects, type Project } from "../../data/projects";
+export const getStaticPaths = () => projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: projects[(i + 1) % projects.length] } }));
+const { p, next } = Astro.props as { p: Project; next: Project };
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<Base title={`${p.title}, Pratishth Walia`} description={p.text}>
+  <div class="top"><div class="wrap two">
+    <div>
+      <a class="back" href={`${base}#work`}>All projects</a>
+      <h1>{p.title}</h1>
+      <p>{p.text}</p>
+      <dl><div><dt>Where</dt><dd>{p.where}</dd></div><div><dt>My role</dt><dd>{p.role}</dd></div><div><dt>Built with</dt><dd><ul class="tech">{p.stack.map((t) => <li>{t}</li>)}</ul></dd></div></dl>
+    </div>
+    <div class="pic"><Figure slug={p.slug} /></div>
+  </div></div>
+  <nav class="jump" aria-label="On this page"><div class="wrap">{p.sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}</div></nav>
+  {p.sections.map((s) => (
+    <section id={s.id} class="band"><div class="wrap two">
+      <div>
+        <h2>{s.title}</h2>
+        <p class="win">{s.win}.</p>
+        {s.facts && <dl class="facts">{s.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+      </div>
+      <div>
+        {s.problem && <Fragment><h3>The problem</h3><p>{s.problem}</p></Fragment>}
+        <h3>{s.how}</h3>
+        <ul class="points">{s.points.map(([k, v]) => <li><b>{k}</b> {v}</li>)}</ul>
+        {s.result && <Fragment><h3>{p.slug === "go-database" ? "What's next" : "The result"}</h3><p>{s.result}</p></Fragment>}
+      </div>
+    </div></section>
+  ))}
+  <div class="next"><div class="wrap"><a class="btn quiet" href={`${base}work/${next.slug}/`}>Next project: {next.title}</a></div></div>
+</Base>
+<style>
+  .top { background: var(--wall); padding-block: 1rem clamp(2.5rem, 5vw, 4rem); }
+  .two { display: grid; gap: 2rem 4rem; }
+  .two > * { min-width: 0; }
+  .back { display: inline-block; padding-block: 0.6rem; font-weight: 600; }
+  h1 { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.9rem); margin-block: 1rem 1.25rem; }
+  .top p { font-size: 1.25rem; }
+  .top dl { margin-top: 1.75rem; display: grid; gap: 0.9rem; }
+  dt { font-weight: 700; }
+  .pic { align-self: center; }
+  .top .tech { margin-top: 0.4rem; }
+  .pic :global(.fig) { background: #fff; color: var(--ink); }
+  .pic :global(.fig path[fill="#fff"]) { fill: var(--blue); }
+  .pic :global(.fig rect[fill="#fff"]), .pic :global(.fig ol li:not(:last-child)) { fill: var(--wall); background: var(--wall); }
+  .jump { border-bottom: 1px solid var(--line); }
+  .jump .wrap { display: flex; flex-wrap: wrap; gap: 0 1.75rem; padding-block: 0.5rem; }
+  .jump a { padding-block: 0.6rem; font-weight: 600; }
+  section:nth-of-type(even) { background: var(--tint); }
+  h2 { font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.8rem); }
+  .win { margin-top: 0.9rem; font-size: 1.1875rem; font-weight: 600; }
+  .facts { margin-top: 1.5rem; display: grid; gap: 0.35rem; }
+  .facts div { display: grid; grid-template-columns: 8.5rem 1fr; }
+  .facts dt { font-weight: 400; color: var(--soft); }
+  .facts dd { font-weight: 700; }
+  h3 { margin-block: 1.75rem 0.4rem; }
+  h3:first-child { margin-top: 0; }
+  .points li { max-width: 62ch; }
+  .points li + li { margin-top: 0.7rem; }
+  .next .btn { padding-block: 0.7rem; line-height: 1.3; }
+  .next { padding-block: 2rem; border-top: 1px solid var(--line); }
+  @media (min-width: 56rem) { .top .two { grid-template-columns: 6fr 5fr; } section .two { grid-template-columns: 5fr 7fr; } }
+</style>

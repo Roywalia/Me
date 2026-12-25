@@ -16,8 +16,9 @@ export const jobs = [
 ];
 
 export const tools: [string, string][] = [
-  ["Backend", "C#, .NET 8, ASP.NET Core, EF Core, Dapper, REST, gRPC, OAuth2/JWT, Hangfire"],
+  ["Backend", "C#, .NET 8, ASP.NET Core, Web API, EF Core, Dapper, REST, gRPC, OAuth2/JWT, background workers, Hangfire"],
+  ["Data", "SQL Server, stored procedures, query tuning, PostgreSQL, SQLite, ETL, AWS DMS"],
+  ["System design", "Offline sync, incremental ETL, reporting stores, retry queues"],
   ["Frontend and mobile", "Angular 19, TypeScript, RxJS, PrimeNG, React Native (Expo)"],
-  ["Data", "SQL Server, PostgreSQL, SQLite, ETL, AWS DMS"],
-  ["Delivery", "xUnit, Jest, k6, release gates, Docker, GitHub Actions, Azure, AWS"],
+  ["Testing and delivery", "xUnit, Jest, k6, release gates, Docker, GitHub Actions, Azure, AWS"],
 ];

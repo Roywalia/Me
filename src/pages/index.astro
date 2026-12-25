@@ -17,26 +17,26 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     </div>
   </section>
 
+  <section id="skills" class="band">
+    <div class="wrap two">
+      <div>
+        <h2>Skills</h2>
+        <dl>{tools.map(([k, v]) => <div class="entry"><dt>{k}</dt><dd class="soft">{v}</dd></div>)}</dl>
+      </div>
+      <div>
+        <h2>Experience</h2>
+        {jobs.map((j) => <div class="entry"><h3>{j.role}, {j.at}</h3><p class="soft">{j.when}</p>{j.text && <p>{j.text}</p>}</div>)}
+      </div>
+    </div>
+  </section>
+
   <section id="about" class="about band">
     <div class="wrap two">
       <h2>I like knowing what's underneath.</h2>
       <div class="prose">
         <p>When something works, I want to know why, and what would make it stop. That's why I'm writing a database when I could just use one, and why I'm learning the machine from the bottom up.</p>
         <p>I've been a full-stack engineer for <span data-since={profile.since}>{years(profile.since)}</span>. I like owning a thing from the database to the screen, and asking early what happens when it goes wrong: the signal drops, the process dies, the build is bad.</p>
-        <p>AI tools are part of how I work. I decide what gets built and how it's checked, and nothing goes in on trust.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="experience" class="band">
-    <div class="wrap two">
-      <div>
-        <h2>Experience</h2>
-        {jobs.map((j) => <div class="entry"><h3>{j.role}, {j.at}</h3><p class="soft">{j.when}</p>{j.text && <p>{j.text}</p>}</div>)}
-      </div>
-      <div>
-        <h2>Skills</h2>
-        <dl>{tools.map(([k, v]) => <div class="entry"><dt>{k}</dt><dd class="soft">{v}</dd></div>)}</dl>
+        <p>I design what I build and answer for how it runs. AI tools help me move faster, and automated tests and a release gate decide what goes out.</p>
       </div>
     </div>
   </section>
@@ -57,7 +57,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   .two { display: grid; gap: 2rem 4rem; }
   @media (min-width: 56rem) { .two { grid-template-columns: 1fr 1fr; } }
   #work { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
-  .about { background: var(--tint); }
+  #skills { background: var(--tint); }
   .prose { display: grid; gap: 1.1rem; font-size: 1.1875rem; }
   .lead { margin-top: 1rem; font-size: 1.1875rem; }
   .entry { padding-block: 0.7rem; }

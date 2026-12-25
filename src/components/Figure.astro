@@ -1,0 +1,27 @@
+---
+// One small picture per project, used on its card and on its page.
+import System from "./System.astro";
+import type { Project } from "../data/projects";
+const { slug } = Astro.props as { slug: Project["slug"] };
+const tables = Array.from({ length: 446 }, (_, i) => `M${(i % 27) * 10} ${Math.floor(i / 27) * 10}h7v7h-7z`).join(""); // one square per migrated table
+const steps = ["Lead", "Quotation", "Approval", "Signed invoice"];
+---
+{slug === "sfa-platform" && <div class="fig map"><System /></div>}
+{slug === "field-service" && <div class="fig blue"><svg viewBox="0 0 267 167" role="img" aria-label="446 small squares, one for each table migrated"><path d={tables} fill="#fff" /></svg><p>446 tables, migrated from SQL Server to PostgreSQL</p></div>}
+{slug === "sales-automation" && <div class="fig wall"><ol>{steps.map((x) => <li>{x}</li>)}</ol></div>}
+{slug === "go-database" && <div class="fig wall"><svg viewBox="0 0 267 150" role="img" aria-label="Three connected database nodes, each writing to its own log">
+      <path d="M53 50H214M53 50 133 50" stroke="#17193b" stroke-width="3" />
+      {[43, 133, 223].map((x, i) => <g><rect x={x - 34} y="22" width="68" height="56" rx="8" fill="#17193b" /><text x={x} y="55" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">Node {i + 1}</text><path d={`M${x} 78V98`} stroke="#17193b" stroke-width="3" />{[0, 1, 2, 3].map((j) => <rect x={x - 34 + j * 18} y="98" width="14" height="22" rx="2" fill={j < 3 ? "#fff" : "#e2412a"} />)}</g>)}
+    </svg><p>Every write goes to a log first</p></div>}
+<style>
+  .fig { border-radius: 12px; padding: clamp(1rem, 3vw, 2rem); height: 17rem; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.9rem; }
+  .map { height: auto; background: var(--tint); }
+  .fig > svg { flex: 1; min-height: 0; width: 100%; }
+  p { font-weight: 600; text-align: center; line-height: 1.3; }
+  .blue { background: var(--blue); color: #fff; }
+  .wall { background: var(--wall); }
+  ol { width: 100%; max-width: 15rem; display: grid; gap: 1.4rem; }
+  li { position: relative; padding: 0.4rem 1rem; border-radius: 8px; background: #fff; font-weight: 700; text-align: center; }
+  li + li::before { content: ""; position: absolute; left: 50%; top: -1.4rem; height: 1.4rem; border-left: 3px solid var(--ink); }
+  li:last-child { background: var(--ink); color: #fff; }
+</style>

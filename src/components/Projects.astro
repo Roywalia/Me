@@ -1,63 +1,46 @@
 ---
-import System from "./System.astro";
-import { parts, sfa } from "../data/parts";
-const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-// one square per table in the migrated database
-const tables = Array.from({ length: 446 }, (_, i) => `M${(i % 27) * 10} ${Math.floor(i / 27) * 10}h7v7h-7z`).join("");
-const steps = ["Lead", "Quotation", "Approval", "Signed invoice"];
+import Figure from "./Figure.astro";
+import { parts } from "../data/parts";
+import { projects } from "../data/projects";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/"), [sfa, ...rest] = projects;
 ---
 <article class="lead">
-  <div class="about">
+  <div>
     <h3>{sfa.title}</h3>
     <p class="where">{sfa.where}</p>
+    <ul class="tech">{sfa.stack.map((t) => <li>{t}</li>)}</ul>
     <p>{sfa.text}</p>
     <p><b>My role:</b> {sfa.role}</p>
-    <p class="soft">{sfa.stack}</p>
-    <a class="btn" href={`${base}work/sfa-platform/`}>See how it's built</a>
+    <a class="btn" href={`${base}work/${sfa.slug}/`}>See how it's built</a>
   </div>
-  <div class="fig map"><System /></div>
+  <Figure slug={sfa.slug} />
   <div class="wins">
     <h4>What I accomplished</h4>
-    <ul>{parts.map((p) => <li><a href={`${base}work/sfa-platform/#${p.slug}`}>{p.win}</a><p>{p.short}</p></li>)}</ul>
+    <ul>{parts.map((p) => <li><a href={`${base}work/${sfa.slug}/#${p.slug}`}>{p.win}</a><p>{p.short}</p></li>)}</ul>
   </div>
 </article>
 
 <div class="rest">
-  <article>
-    <h3>Field service system</h3>
-    <p class="where">WinIT, for a Fortune-500 manufacturer</p>
-    <div class="fig blue"><svg viewBox="0 0 267 167" role="img" aria-label="446 small squares, one for each table migrated"><path d={tables} fill="#fff" /></svg><p>446 tables, migrated from SQL Server to PostgreSQL</p></div>
-    <p>A web portal and an app that works offline, for technicians, dispatchers and admins: service calls, equipment, billing and approvals. Like the SFA platform, it runs on forms defined in the database.</p>
-    <p>I manage the app and contribute to the portal. I also migrated the database to PostgreSQL with AWS DMS and converted the .NET API to match. That version isn't live yet.</p>
-    <p class="soft">.NET, Angular, React Native, SQL Server, PostgreSQL, AWS</p>
-  </article>
-  <article id="costmasters">
-    <h3>Sales automation system</h3>
-    <p class="where">Costmasters, Mar 2024 to Jan 2026</p>
-    <div class="fig wall"><ol>{steps.map((x) => <li>{x}</li>)}</ol></div>
-    <p>Takes a sale from lead to signed invoice: quotations, tax invoices, approvals by role, and PDFs signed with hardware tokens.</p>
-    <p>I designed and built it alone, backend to frontend, and made its slowest steps several times faster.</p>
-    <p class="soft">C#, ASP.NET Core, EF Core, Hangfire, Angular, SQL Server, Azure</p>
-  </article>
-  <article>
-    <h3>A database, written in Go</h3>
-    <p class="where">My own project</p>
-    <div class="fig wall"><svg viewBox="0 0 267 150" role="img" aria-label="Three connected database nodes, each writing to its own log">
-      <path d="M53 50H214M53 50 133 50" stroke="#17193b" stroke-width="3" />
-      {[43, 133, 223].map((x, i) => <g><rect x={x - 34} y="22" width="68" height="56" rx="8" fill="#17193b" /><text x={x} y="55" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">Node {i + 1}</text><path d={`M${x} 78V98`} stroke="#17193b" stroke-width="3" />{[0, 1, 2, 3].map((j) => <rect x={x - 34 + j * 18} y="98" width="14" height="22" rx="2" fill={j < 3 ? "#fff" : "#e2412a"} />)}</g>)}
-    </svg><p>Every write goes to a log first</p></div>
-    <p>I use databases every day, so I'm building one to learn how they work inside: a write-ahead log, recovery after a crash, sharding, and nodes that talk over gRPC.</p>
-    <p class="soft">Go, gRPC</p>
-  </article>
+  {rest.map((p) => (
+    <article id={p.slug}>
+      <h3>{p.title}</h3>
+      <p class="where">{p.where}</p>
+      <div class="pic"><Figure slug={p.slug} /></div>
+      <ul class="tech">{p.stack.map((t) => <li>{t}</li>)}</ul>
+      <p>{p.text}</p>
+      <p><b>My role:</b> {p.role}</p>
+      <a class="btn quiet" href={`${base}work/${p.slug}/`} aria-label={`See how it works: ${p.title}`}>See how it works</a>
+    </article>
+  ))}
 </div>
 <style>
   article p { margin-top: 0.75rem; }
   .where { font-weight: 600; }
+  .tech { margin-top: 1rem; }
   .lead { display: grid; gap: 2rem 4rem; margin-top: 2.25rem; }
   .lead > * { min-width: 0; }
   .lead h3 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.6rem); line-height: 1.08; }
-  .lead .btn { margin-top: 1.5rem; }
-  .map { background: var(--tint); display: grid; justify-items: center; align-self: start; }
+  .btn { margin-top: 1.5rem; }
   .wins { grid-column: 1 / -1; }
   h4 { margin: 0; font-size: 1.375rem; font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em; }
   .wins ul { margin-top: 0.75rem; border-top: 2px solid var(--ink); }
@@ -65,18 +48,15 @@ const steps = ["Lead", "Quotation", "Approval", "Signed invoice"];
   .wins a { font-size: 1.1875rem; font-weight: 700; line-height: 1.3; }
   .wins a:hover { text-decoration-color: var(--red); }
   .wins li p { margin: 0; color: var(--soft); }
-  .fig { border-radius: 12px; padding: clamp(1rem, 3vw, 2rem); }
-  .rest { display: grid; gap: 3.5rem 4rem; margin-top: clamp(3.5rem, 6vw, 5rem); }
+  .rest { display: grid; gap: 4rem; margin-top: clamp(3.5rem, 6vw, 5rem); }
   .rest h3 { font-size: 1.625rem; }
-  .rest .fig { height: 17rem; margin-block: 1.1rem 1.25rem; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.9rem; }
-  .rest svg { flex: 1; min-height: 0; width: 100%; }
-  .rest .fig p { margin: 0; font-weight: 600; text-align: center; line-height: 1.3; }
-  .blue { background: var(--blue); color: #fff; }
-  .wall { background: var(--wall); }
-  ol { width: 100%; max-width: 15rem; display: grid; gap: 1.4rem; }
-  ol li { position: relative; padding: 0.4rem 1rem; border-radius: 8px; background: #fff; font-weight: 700; text-align: center; }
-  ol li + li::before { content: ""; position: absolute; left: 50%; top: -1.4rem; height: 1.4rem; border-left: 3px solid var(--ink); }
-  ol li:last-child { background: var(--ink); color: #fff; }
-  @media (min-width: 56rem) { .lead { grid-template-columns: 6fr 5fr; } .wins li { grid-template-columns: 5fr 7fr; align-items: baseline; } }
-  @media (min-width: 64rem) { .rest { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
+  .pic { margin-top: 1.1rem; }
+  @media (min-width: 56rem) { .lead { grid-template-columns: 6fr 5fr; align-items: start; } .wins li { grid-template-columns: 5fr 7fr; align-items: baseline; } }
+  @media (min-width: 64rem) {
+    .rest { grid-template-columns: repeat(3, 1fr); column-gap: 2.5rem; }
+    .rest article { display: flex; flex-direction: column; align-items: flex-start; }
+    .where { min-height: 3.2em; } .lead .where { min-height: 0; }
+    .pic { width: 100%; margin-top: 0.6rem; }
+    .rest .btn { margin-top: auto; } .rest p:last-of-type { margin-bottom: 1.5rem; }
+  }
 </style>

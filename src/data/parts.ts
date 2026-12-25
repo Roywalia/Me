@@ -15,7 +15,7 @@ export const sfa = {
   where: "WIN Information Technology, Jan 2026 to now",
   text: "Sales reps take orders and print receipts on their phones, and the back office runs it all from a web portal. Built for 10,000 users.",
   role: "I built the app end to end, and worked across the portal, the .NET API, the data and the releases.",
-  stack: "C#, .NET 8, ASP.NET Web API, Angular 19, React Native, SQL Server, PostgreSQL, SQLite",
+  stack: ["C#", ".NET 8", "ASP.NET Web API", "Angular 19", "React Native", "SQL Server", "PostgreSQL", "SQLite"],
 };
 
 export const parts: Part[] = [

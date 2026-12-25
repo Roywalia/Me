@@ -112,14 +112,16 @@ function laptop(): Model {
   add(group, box(0.5, 0.012, 0.26, mat("#a4abc0"), 0), 0, 0.095, 0.36);
   const lid = new Group(); lid.position.set(0, 0.09, -0.55); lid.rotation.x = -0.22; group.add(lid);
   add(lid, box(1.75, 1.15, 0.06, mat(C.steel, 0.4, 0.4), 0.04), 0, 0.58, 0);
-  let shown = 3;
-  const LINES = [0.62, 0.4, 0.74, 0.55, 0.3, 0.68, 0.47];
-  const screen = sheet(1.63, 1.02, 420, (c, W, H) => {
-    c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = C.wall; c.fillRect(0, 0, W * 0.36, H);
-    c.fillStyle = C.ink; c.font = font(22); c.textAlign = "left"; c.fillText("My spec", 16, 34); c.fillText("Its code", W * 0.36 + 18, 34);
-    c.globalAlpha = 0.55; for (let i = 0; i < 6; i++) c.fillRect(16, 56 + i * 22, W * 0.36 - 32 - (i % 3) * 18, 6); c.globalAlpha = 1;
-    for (let i = 0; i < Math.min(shown, 7); i++) { c.fillStyle = [C.ink, C.blue, C.red][i % 3]; c.fillRect(W * 0.36 + 18 + (i % 4 ? 18 : 0), 56 + i * 21, W * 0.5 * LINES[i], 8); }
-    if (shown > 7) { c.fillStyle = C.green; c.fillRect(W * 0.36, H - 44, W, 44); c.fillStyle = "#fff"; c.font = font(20); c.fillText("Tests passed", W * 0.36 + 18, H - 15); }
+  let shown = 8;
+  const screen = sheet(1.63, 1.02, 420, (c, W, H) => { // tests ticking off, one by one
+    c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = C.ink; c.fillRect(0, 0, W, 48);
+    c.fillStyle = "#fff"; c.font = font(24); c.textAlign = "left"; c.fillText("Automated tests", 18, 33);
+    ["App", "Backend", "End to end"].forEach((name, i) => {
+      const y = 62 + i * 46, done = shown > i * 2 + 1; c.fillStyle = "#e9ecf5"; c.fillRect(14, y, W - 28, 38);
+      c.fillStyle = C.ink; c.font = font(21); c.fillText(name, 28, y + 27); c.fillStyle = done ? C.green : C.gold; c.beginPath(); c.arc(W - 40, y + 19, 12, 0, 7); c.fill();
+      if (done) { c.strokeStyle = "#fff"; c.lineWidth = 4; c.beginPath(); c.moveTo(W - 46, y + 19); c.lineTo(W - 41, y + 25); c.lineTo(W - 33, y + 13); c.stroke(); }
+    });
+    if (shown > 7) { c.fillStyle = C.green; c.fillRect(0, H - 52, W, 52); c.fillStyle = "#fff"; c.font = font(24); c.fillText("All passed", 18, H - 18); }
   });
   add(lid, screen.mesh, 0, 0.59, 0.034).castShadow = false;
   return { group, tick: (_t, on, since) => {

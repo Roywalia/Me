@@ -13,6 +13,8 @@ button, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .wrap { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
 .band { padding-block: clamp(3.5rem, 7vw, 6.5rem); }
+.tech { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tech li { padding: 0.15rem 0.6rem; border-radius: 6px; background: var(--ink); color: #fff; font-size: 0.9375rem; font-weight: 600; }
 .soft { color: var(--soft); }
 .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.3rem; border: 2px solid var(--ink); border-radius: 8px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; cursor: pointer; }
 .btn:hover { background: var(--blue); border-color: var(--blue); }

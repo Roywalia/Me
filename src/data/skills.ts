@@ -25,7 +25,7 @@ export const SKILLS: Skill[] = [
   { label: "AWS", re: /\baws\b|amazon web/i, proof: "AWS DMS and the Schema Conversion Tool, for 446 tables" },
   { label: "Docker", re: /\bdocker\b|container/i, proof: "Used in development and delivery" },
   { label: "Auth", re: /oauth|\bjwt\b|authentication|authorization/i, proof: "OAuth2/JWT sign-in with role-based access" },
-  { label: "AI-assisted development", re: /copilot|claude|cursor|ai[- ](assisted|tools|coding|agents|powered)/i, proof: "Claude Code every day, with tests and review on everything it writes" },
+  { label: "AI-assisted development", re: /copilot|claude|cursor|ai[- ](assisted|tools|coding|agents|powered)/i, proof: "AI tools for speed, with automated tests and a release gate deciding what goes out" },
   { label: "Ownership", re: /ownership|\bown\b|end[ -]to[ -]end(?! test)|independent|self[ -](starter|motivated|driven)|from scratch/i, proof: "Built the Costmasters sales system alone, and the SFA app end to end", part: "sfa-app" },
   { label: "Debugging and support", re: /debug|troubleshoot|root cause|production (issue|support)/i, proof: "Traced duplicate-key and deadlock errors to overlapping runs, and fixed them with a lock", part: "reporting-pipeline" },
   { label: "Go", re: /\bgolang\b|\bGo\b(?=[,./)]| developer| engineer|$)/m, near: "I'm building a database in Go, 4,400 lines so far" },
